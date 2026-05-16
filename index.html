@@ -1,0 +1,1161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberStats - Cybersecurity Analytics & Threat Intelligence</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --dark: #0a0a0a;
+            --dark-accent: #1a1a1a;
+            --medium: #2a2a2a;
+            --accent-blue: #0066cc;
+            --accent-green: #00cc66;
+            --accent-glow-blue: #0099ff;
+            --accent-glow-green: #00ff99;
+            --text: #e0e0e0;
+            --text-muted: #a0a0a0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            color: var(--text);
+            background-color: var(--dark);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 102, 204, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 204, 102, 0.05) 0%, transparent 20%);
+        }
+        
+        h1, h2, h3, h4, h5 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, var(--accent-blue), var(--accent-green));
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(to bottom, var(--accent-glow-blue), var(--accent-glow-green));
+        }
+        
+        /* Navbar Styles */
+        .navbar {
+            background-color: rgba(10, 10, 10, 0.95);
+            padding: 15px 0;
+            transition: all 0.5s ease;
+            box-shadow: 0 2px 20px rgba(0, 102, 204, 0.3);
+            border-bottom: 1px solid rgba(0, 102, 204, 0.3);
+        }
+        
+        .navbar.scrolled {
+            padding: 10px 0;
+            background-color: rgba(10, 10, 10, 0.98);
+        }
+        
+        .navbar-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(0, 153, 255, 0.5);
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+        
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            text-shadow: 0 0 15px rgba(0, 153, 255, 0.7);
+        }
+        
+        .nav-link {
+            color: var(--text) !important;
+            font-weight: 500;
+            margin: 0 10px;
+            position: relative;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+
+
+bottom: 0;
+            left: 0;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-green));
+            box-shadow: 0 0 8px var(--accent-blue);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(10, 10, 10, 0.85), rgba(26, 26, 26, 0.9)), 
+                        url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, transparent 10%, var(--dark) 90%);
+            z-index: 1;
+        }
+        
+        .hero-content {
+            z-index: 2;
+            animation: fadeInUp 1s ease;
+        }
+        
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 153, 255, 0.7);
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-green));
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 102, 204, 0.5);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 153, 255, 0.7);
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        /* Section Styles */
+        section {
+            padding: 100px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-green));
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+        
+        /* Crypto Section */
+        .crypto {
+            background-color: var(--dark-accent);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .crypto::before {
+            content: '';
+            position: absolute;
+
+
+top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--accent-blue), var(--accent-green), transparent);
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+        
+        .chart-container {
+            background-color: var(--dark);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 102, 204, 0.2);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .chart-container.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .chart-container:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 102, 204, 0.3);
+            border-color: rgba(0, 102, 204, 0.5);
+        }
+        
+        /* Timeline Section */
+        .timeline {
+            background-color: var(--dark);
+        }
+        
+        .timeline-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background: linear-gradient(to bottom, var(--accent-blue), var(--accent-green));
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+        
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .timeline-item.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-green));
+            border: 4px solid var(--dark);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+        
+        .timeline-item:nth-child(odd)::after {
+            right: -10px;
+        }
+        
+        .timeline-item:nth-child(even)::after {
+            left: -10px;
+        }
+        
+        .timeline-content {
+            padding: 20px 30px;
+            background-color: var(--dark-accent);
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 102, 204, 0.2);
+            transition: all 0.4s ease;
+        }
+        
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 102, 204, 0.3);
+            border-color: rgba(0, 102, 204, 0.5);
+        }
+        
+        .timeline-year {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px rgba(0, 204, 102, 0.5);
+        }
+        
+        /* Carousel Section */
+        .carousel-section {
+            background-color: var(--dark-accent);
+        }
+        
+        .carousel-item {
+            height: 500px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+
+.carousel-caption {
+            background: rgba(10, 10, 10, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+        }
+        
+        .carousel-control-prev, .carousel-control-next {
+            width: 5%;
+        }
+        
+        /* Statistics Section */
+        .stats {
+            background: linear-gradient(rgba(10, 10, 10, 0.9), rgba(26, 26, 26, 0.9)), 
+                        url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2074&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            position: relative;
+        }
+        
+        .stats::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 10%, var(--dark) 90%);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .stat-item.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--accent-green);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 204, 102, 0.5);
+        }
+        
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 204, 102, 0.5);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .stat-label {
+            font-size: 1.2rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            padding: 50px 0 20px;
+            border-top: 1px solid rgba(0, 102, 204, 0.3);
+            position: relative;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--accent-blue), var(--accent-green), transparent);
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+        
+        .social-icons a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            text-align: center;
+            line-height: 40px;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .social-icons a:hover {
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-green));
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.5);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(0, 153, 255, 0.5);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(0, 153, 255, 0.8), 0 0 30px rgba(0, 153, 255, 0.6);
+
+
+}
+        }
+        
+        @keyframes countUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .animate-on-scroll.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .stat-number {
+                font-size: 2.5rem;
+            }
+            
+            section {
+                padding: 60px 0;
+            }
+            
+            .timeline-container::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+            
+            .timeline-item:nth-child(odd)::after,
+            .timeline-item:nth-child(even)::after {
+                left: 21px;
+            }
+            
+            .carousel-item {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">CYBERSTATS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#crypto">Crypto Stats</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#timeline">Hacking Timeline</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#carousel">Threat Analysis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#stats">Statistics</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>CYBERSTATS ANALYTICS</h1>
+                <p>Advanced cybersecurity intelligence and threat analysis. Track crypto markets, hacking incidents, and security trends in real-time.</p>
+                <a href="#crypto" class="btn btn-primary">Explore Data</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crypto Section -->
+    <section id="crypto" class="crypto">
+        <div class="container">
+            <h2 class="section-title">Cryptocurrency Market Analysis</h2>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="chart-container animate-on-scroll">
+                        <h4 class="text-center mb-4">Bitcoin Price Movement (24h)</h4>
+                        <canvas id="bitcoinChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-container animate-on-scroll">
+
+
+<h4 class="text-center mb-4">Ethereum Price Movement (24h)</h4>
+                        <canvas id="ethereumChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="chart-container animate-on-scroll">
+                        <h4 class="text-center mb-4">Market Cap Distribution</h4>
+                        <canvas id="marketCapChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="chart-container animate-on-scroll">
+                        <h4 class="text-center mb-4">Trading Volume (24h)</h4>
+                        <canvas id="volumeChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="chart-container animate-on-scroll">
+                        <h4 class="text-center mb-4">Fear & Greed Index</h4>
+                        <canvas id="fearGreedChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section id="timeline" class="timeline">
+        <div class="container">
+            <h2 class="section-title">Major Hacking Incidents (2000-2025)</h2>
+            <div class="timeline-container">
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2000</div>
+                        <h4>MafiaBoy Attacks</h4>
+                        <p>A 15-year-old Canadian hacker launched DDoS attacks against major websites including Yahoo!, eBay, and Amazon, causing millions in damages.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2007</div>
+                        <h4>Estonia Cyber Attacks</h4>
+                        <p>Massive DDoS attacks targeted Estonian organizations following a political dispute, marking one of the first state-level cyber conflicts.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2010</div>
+                        <h4>Stuxnet Discovery</h4>
+                        <p>The sophisticated Stuxnet worm was discovered, targeting Iran's nuclear facilities and marking a new era of cyber warfare.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2013</div>
+                        <h4>Target Data Breach</h4>
+                        <p>Hackers stole credit card information from 40 million Target customers through point-of-sale system vulnerabilities.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2014</div>
+                        <h4>Sony Pictures Hack</h4>
+                        <p>North Korean hackers breached Sony Pictures, leaking sensitive data in response to "The Interview" movie.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2017</div>
+                        <h4>WannaCry Ransomware</h4>
+
+
+<p>The WannaCry ransomware attack affected over 200,000 computers across 150 countries, exploiting Windows vulnerabilities.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2020</div>
+                        <h4>SolarWinds Attack</h4>
+                        <p>A sophisticated supply chain attack compromised numerous government agencies and Fortune 500 companies through SolarWinds software.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2023</div>
+                        <h4>AI-Powered Attacks</h4>
+                        <p>Hackers begin using advanced AI to create more sophisticated phishing campaigns and automate vulnerability discovery.</p>
+                    </div>
+                </div>
+                <div class="timeline-item animate-on-scroll">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2025</div>
+                        <h4>Quantum Computing Threats</h4>
+                        <p>With quantum computing advancing, concerns grow about breaking current encryption standards, prompting new security protocols.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Carousel Section -->
+    <section id="carousel" class="carousel-section">
+        <div class="container">
+            <h2 class="section-title">Cybersecurity Threat Analysis</h2>
+            <div id="threatCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#threatCarousel" data-bs-slide-to="0" class="active"></button>
+                    <button type="button" data-bs-target="#threatCarousel" data-bs-slide-to="1"></button>
+                    <button type="button" data-bs-target="#threatCarousel" data-bs-slide-to="2"></button>
+                    <button type="button" data-bs-target="#threatCarousel" data-bs-slide-to="3"></button>
+                </div>
+                <div class="carousel-inner">
+                    <div class="carousel-item active" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');">
+                        <div class="carousel-caption">
+                            <h3>Ransomware Evolution</h3>
+                            <p>Modern ransomware attacks now use double extortion tactics, stealing data before encryption to increase pressure on victims.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1563206767-5b18f218e8de?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80');">
+                        <div class="carousel-caption">
+                            <h3>Supply Chain Attacks</h3>
+                            <p>Attackers increasingly target software suppliers to compromise multiple organizations through a single vulnerability.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1544197150-b99a580bb7a8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');">
+                        <div class="carousel-caption">
+
+
+<h3>AI in Cybersecurity</h3>
+                            <p>Both defenders and attackers are leveraging artificial intelligence, creating an AI arms race in the cybersecurity domain.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1555949963-aa79dcee981c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');">
+                        <div class="carousel-caption">
+                            <h3>Zero Trust Architecture</h3>
+                            <p>The zero trust model is becoming the standard for modern security, requiring verification for every access request.</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#threatCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#threatCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section id="stats" class="stats">
+        <div class="container">
+            <h2 class="section-title">Cybersecurity Statistics</h2>
+            <div class="row text-center">
+                <div class="col-md-3 col-6">
+                    <div class="stat-item animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-skull-crossbones"></i>
+                        </div>
+                        <div class="stat-number" data-count="2361">0</div>
+                        <div class="stat-label">Data Breaches (2022)</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-item animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-number" data-count="4.35">0</div>
+                        <div class="stat-label">Avg Breach Cost (Million $)</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-item animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-secret"></i>
+                        </div>
+                        <div class="stat-number" data-count="287">0</div>
+                        <div class="stat-label">Days to Identify Breach</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-item animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="stat-number" data-count="3.5">0</div>
+                        <div class="stat-label">Million Cybersecurity Jobs Unfilled</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h4>CYBERSTATS ANALYTICS</h4>
+                    <p>Advanced cybersecurity intelligence and threat analysis platform. Tracking global security trends and crypto markets in real-time.</p>
+                    <div class="social-icons">
+
+
+<a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-medium-m"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h4>Quick Links</h4>
+                    <ul class="list-unstyled">
+                        <li><a href="#home" class="text-light">Home</a></li>
+                        <li><a href="#crypto" class="text-light">Crypto Stats</a></li>
+                        <li><a href="#timeline" class="text-light">Hacking Timeline</a></li>
+                        <li><a href="#carousel" class="text-light">Threat Analysis</a></li>
+                        <li><a href="#stats" class="text-light">Statistics</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h4>Security Alerts</h4>
+                    <p>Subscribe for real-time security alerts and threat intelligence reports.</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Secure Email">
+                        <button class="btn btn-primary" type="button">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center pt-4 border-top border-secondary">
+                <p>&copy; 2023 CyberStats Analytics. All Rights Reserved. Protecting the digital frontier.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 70,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Animate on scroll
+        function checkScroll() {
+            const elements = document.querySelectorAll('.animate-on-scroll, .stat-item, .timeline-item, .chart-container');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('animated');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', checkScroll);
+        window.addEventListener('load', checkScroll);
+
+        // Animated statistics counter
+        function animateCounter() {
+            const counters = document.querySelectorAll('.stat-number');
+            const speed = 200;
+            
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-count');
+
+
+const count = +counter.innerText;
+                const increment = target / speed;
+                
+                if (count < target) {
+                    counter.innerText = (count + increment).toFixed(2);
+                    setTimeout(() => animateCounter(), 1);
+                } else {
+                    counter.innerText = target;
+                }
+            });
+        }
+        
+        // Initialize counter when statistics section is in view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        observer.observe(document.querySelector('#stats'));
+
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Bitcoin Chart
+            const bitcoinCtx = document.getElementById('bitcoinChart').getContext('2d');
+            const bitcoinChart = new Chart(bitcoinCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    datasets: [{
+                        label: 'BTC Price',
+                        data: [29000, 29250, 29100, 29500, 29300, 29750, 29600],
+                        borderColor: '#00cc66',
+                        backgroundColor: 'rgba(0, 204, 102, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Ethereum Chart
+            const ethereumCtx = document.getElementById('ethereumChart').getContext('2d');
+            const ethereumChart = new Chart(ethereumCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    datasets: [{
+                        label: 'ETH Price',
+                        data: [1850, 1870, 1860, 1890, 1880, 1910, 1900],
+                        borderColor: '#0066cc',
+                        backgroundColor: 'rgba(0, 102, 204, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+
+
+},
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Market Cap Chart
+            const marketCapCtx = document.getElementById('marketCapChart').getContext('2d');
+            const marketCapChart = new Chart(marketCapCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Bitcoin', 'Ethereum', 'Stablecoins', 'Other'],
+                    datasets: [{
+                        data: [45, 19, 10, 26],
+                        backgroundColor: [
+                            '#0066cc',
+                            '#00cc66',
+                            '#cc0066',
+                            '#6600cc'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#e0e0e0',
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Volume Chart
+            const volumeCtx = document.getElementById('volumeChart').getContext('2d');
+            const volumeChart = new Chart(volumeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['BTC', 'ETH', 'USDT', 'BNB', 'XRP'],
+                    datasets: [{
+                        label: 'Volume (Billions)',
+                        data: [18, 9, 32, 2, 1.5],
+                        backgroundColor: [
+                            'rgba(0, 102, 204, 0.7)',
+                            'rgba(0, 204, 102, 0.7)',
+                            'rgba(204, 0, 102, 0.7)',
+                            'rgba(102, 0, 204, 0.7)',
+                            'rgba(204, 102, 0, 0.7)'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Fear & Greed Chart
+            const fearGreedCtx = document.getElementById('fearGreedChart').getContext('2d');
+            const fearGreedChart = new Chart(fearGreedCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Market Momentum', 'Volatility', 'Social Media', 'Surveys', 'Trends'],
+
+
+datasets: [{
+                        label: 'Current Index',
+                        data: [65, 70, 55, 60, 75],
+                        backgroundColor: 'rgba(0, 204, 102, 0.2)',
+                        borderColor: '#00cc66',
+                        pointBackgroundColor: '#00cc66',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#00cc66'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: '#a0a0a0'
+                            },
+                            ticks: {
+                                color: '#a0a0a0',
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
